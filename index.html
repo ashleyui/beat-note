@@ -117,6 +117,8 @@ html[data-theme=dark] svg path.key-symbol{fill:#e4efe5}
 .compact-title-row{display:flex;align-items:center;gap:5px;min-width:0}.has-inline-help{position:relative}.compact-title-row>h1,.compact-title-row>h2,.compact-title-row>h3{margin-top:0;margin-bottom:0}.compact-heading-help.icon-help,.compact-heading-help.chord-help{display:inline-block;position:static;margin:0!important;flex:0 0 32px;align-self:center}.compact-heading-help>summary{width:32px!important;min-width:32px!important;height:36px;min-height:36px!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}.compact-heading-help .heading-help-content{position:absolute;top:100%;left:0;right:auto;width:min(100%,440px);min-width:min(240px,80vw);max-width:calc(100vw - 48px);z-index:20;padding:12px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #0002}.compact-heading-help .heading-help-content p{position:static!important;margin:0 0 8px!important;padding:0!important;box-shadow:none!important;white-space:normal}.compact-heading-help .heading-help-content p:last-child{margin-bottom:0!important}.intro .compact-title-row{margin-bottom:4px}#reference-chart .card-header .compact-heading-help{margin-right:auto!important}.chord-pattern-heading.has-inline-help{gap:4px}#chord-pattern-help:empty{display:none}.has-inline-help>.compact-heading-help+button{margin-left:auto}@media(max-width:450px){.has-inline-help{column-gap:3px}#reference-chart .chart-title{font-size:18px}.compact-heading-help .heading-help-content{width:100%}}
 
 .inline-info-mark{display:inline-flex;align-items:center;vertical-align:middle;margin-left:5px;color:var(--muted)}.inline-info-mark svg{width:19px;height:19px}
+
+.unified-help{display:inline-block;position:static!important;margin:0!important;flex:0 0 32px;align-self:center}.unified-help>summary{display:inline-flex!important;align-items:center;justify-content:center;list-style:none;width:32px;min-width:32px;height:36px;padding:0!important;color:var(--muted);cursor:pointer}.unified-help>summary::-webkit-details-marker{display:none}.unified-help>summary svg{width:21px;height:21px}.unified-help[open]>summary{color:var(--teal)}.unified-help .heading-help-content{position:absolute!important;top:calc(100% + 4px)!important;left:0!important;right:auto!important;width:min(420px,calc(100vw - 60px))!important;max-width:calc(100vw - 60px)!important;min-width:0!important;max-height:50vh;overflow:auto;padding:14px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #0003;z-index:50;font-size:15px;line-height:1.65}.unified-help .heading-help-content p{display:block!important;position:static!important;padding:0!important;margin:0 0 10px!important;box-shadow:none!important}.unified-help .heading-help-content p:last-child{margin-bottom:0!important}.unified-help #chord-query-hint{display:block!important}#reference-chart .note-item svg{height:auto;max-height:none}#chord-view .common-chord-card{display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:12px}#chord-view .common-chord-card svg{width:100%;height:auto;max-height:none;margin:0 auto 8px;max-width:370px}#chord-view .common-chord-title{margin-top:0}#chord-staff svg{max-height:none}@media(max-width:600px){#reference-chart .note-list{grid-template-columns:1fr;gap:10px}#reference-chart .note-item{display:grid;grid-template-columns:46px minmax(0,1fr) 72px;align-items:center;gap:8px;padding:10px;min-height:126px}#reference-chart .note-item .name{font-size:24px}#reference-chart .note-item svg{width:100%;height:auto;min-height:100px;max-height:none;margin:0}#reference-chart .note-item .position{font-size:14px;line-height:1.6;min-height:0;text-align:center}#chord-view #chord-common-grid{grid-template-columns:1fr;gap:12px}#chord-view .common-chord-card svg{width:100%;height:auto;max-height:none;max-width:370px}#chord-view .common-chord-title{font-size:20px}#chord-view .common-chord-title small{font-size:14px}}
 </style></head>
 <body>
 <header class="app-header"><div class="header-inner"><div class="brand"><span class="brand-icon" aria-hidden="true">♩</span>拍點與認音</div><button id="theme-toggle" aria-label="切換至深色外觀" aria-pressed="false">深色</button></div></header>
@@ -1755,9 +1757,9 @@ function staffSVG(value,options={}){
  notes.forEach((n,i)=>{shifted=i>0&&n.step===notes[i-1].step+1&&!shifted;const nx=x+(shifted?(up?15:-15):0),y=ys[i];content+=`<ellipse cx="${nx}" cy="${y}" rx="8.7" ry="5.8" transform="rotate(-18 ${nx} ${y})" fill="#172b21"/>`;});
  const stemX=x+(up?7.5:-7.5);content+=`<line data-stem="${up?'up':'down'}" x1="${stemX}" x2="${stemX}" y1="${up?Math.max(...ys):Math.min(...ys)}" y2="${up?Math.min(...ys)-35:Math.max(...ys)+35}" stroke="#172b21" stroke-width="1.8"/>`;
  if(use8)content+=`<text x="${x-15}" y="${Math.min(75,Math.min(...ys)-45)}" font-size="18">8va</text>`;
- const highest=Math.min(20,Math.min(...ys)-60),lowest=Math.max(225,Math.max(...ys)+45);
+ const highest=options.compact?Math.min(75,Math.min(...ys)-(up?44:14),use8?Math.min(75,Math.min(...ys)-45)-22:75):Math.min(20,Math.min(...ys)-60),lowest=options.compact?Math.max(195,Math.max(...ys)+(up?14:44)):Math.max(225,Math.max(...ys)+45);
  const label=options.hideAnswer?'辨識這 '+indices.length+' 個音符':notes.map(n=>n.name+' '+n.position).join('、');
- return `<svg class="${options.className||'staff-hero'}" viewBox="0 ${highest} 330 ${lowest-highest}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
+ return `<svg class="${options.className||'staff-hero'}" viewBox="${options.compact?24:0} ${highest} ${options.compact?210:330} ${lowest-highest}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
 }
 function measureSVG(indices,active=-1,completed=0,status=""){
  const clef=indices.reduce((a,b)=>a+b,0)/indices.length<28?'bass':'treble',bottom=170,gap=12,steps=indices.map(i=>C.staff(i,clef)),ys=steps.map(s=>bottom-s.step*6);
@@ -2059,7 +2061,7 @@ function renderReference(){
  updateReferenceStem();
  $('#octave-tabs').innerHTML=[1,2,3,4,5,6].map(o=>`<button data-octave="${o}" class="${o===octaveTab?'active':''}" aria-pressed="${o===octaveTab}">${o===6?'C6～C7':'C'+o+'～B'+o}</button>`).join('');
  const list=C.notes.filter(n=>octaveTab===6?n.index>=42:n.octave===octaveTab);
- $('#note-list').innerHTML=list.map(n=>{const s=C.staff(n.index,clef,eightVa);return `<button class="note-item ${n.index===selectedNote?'selected':''}" data-note="${n.index}" aria-label="${n.name}，${s.clefLabel}${s.position}" aria-pressed="${n.index===selectedNote}"><span class="name">${n.name}</span>${staffSVG(n.index,{clef,eightVa,className:'mini-staff',stem:referenceStemUp?'up':'down'})}<span class="position">${s.clefLabel}<br>${s.position}</span></button>`;}).join('');
+ $('#note-list').innerHTML=list.map(n=>{const s=C.staff(n.index,clef,eightVa);return `<button class="note-item ${n.index===selectedNote?'selected':''}" data-note="${n.index}" aria-label="${n.name}，${s.clefLabel}${s.position}" aria-pressed="${n.index===selectedNote}"><span class="name">${n.name}</span>${staffSVG(n.index,{clef,eightVa,className:'mini-staff',compact:true,stem:referenceStemUp?'up':'down'})}<span class="position">${s.clefLabel}<br>${s.position}</span></button>`;}).join('');
 }
 function chooseNote(index){if(index<7||index>49)return;selectedNote=index;octaveTab=Math.min(6,C.note(index).octave);renderNote();renderReference();}
 async function playNote(){
@@ -2137,14 +2139,14 @@ let commonClef='bass',commonOctave=2;
 let chordStemUp=true,chordSelectionMade=false;try{chordStemUp=localStorage.getItem('piano-chord-stem')!=='down';}catch{}
 let chordQueryMode='symbol',chordSymbol='C',chordFormat='broken',chordKeys=[48,52,55];
 function midiNumber(midi){const n=C.notes.find(n=>n.midi===midi);return n?numberHTML(n.index):'?';}
-function chordNotation(midis,broken=false,type='bass',stem=null){
+function chordNotation(midis,broken=false,type='bass',stem=null,compact=false){
  const indices=midis.map(m=>C.notes.find(n=>n.midi===m).index);
- if(!broken)return staffSVG(indices,{clef:type,hideAnswer:true,stem});
- const bottom=170,gap=12,notes=indices.map(n=>C.staff(n,type)),ys=notes.map(n=>bottom-n.step*6);let content='';
- for(let i=0;i<5;i++)content+=`<line x1="16" x2="466" y1="${bottom-i*gap}" y2="${bottom-i*gap}" stroke="#738277"/>`;
- content+=clefPath(type,26,bottom,gap)+`<text x="79" y="145" font-size="23">${midis.length}</text><text x="79" y="164" font-size="23">4</text><path d="M 111 122 V 170 M 466 122 V 170" stroke="#26372c"/>`;
- notes.forEach((n,i)=>{const x=148+i*87,y=ys[i],up=stem?stem==='up':n.step<4;for(const step of n.ledger)content+=`<path d="M ${x-15} ${bottom-step*6} h 30" stroke="#26372c"/>`;content+=`<ellipse cx="${x}" cy="${y}" rx="8.7" ry="5.8" transform="rotate(-18 ${x} ${y})" fill="#172b21"/><path data-stem="${up?'up':'down'}" d="M ${x+(up?7.5:-7.5)} ${y} v ${up?-35:35}" stroke="#172b21" stroke-width="1.8"/>`;});
- const top=Math.min(85,...ys.map(y=>y-45)),low=Math.max(230,...ys.map(y=>y+60));return `<svg class="staff-hero measure-staff" viewBox="0 ${top} 485 ${low-top}" role="img" aria-label="${type==='bass'?'低音':'高音'}譜號分解和弦，各音依序彈奏">${content}</svg>`;
+ if(!broken)return staffSVG(indices,{clef:type,hideAnswer:true,stem,compact});
+ const bottom=170,gap=12,notes=indices.map(n=>C.staff(n,type)),ys=notes.map(n=>bottom-n.step*6),firstX=compact?130:148,spacing=compact?66:87,end=compact?firstX+(midis.length-1)*spacing+28:466;let content='';
+ for(let i=0;i<5;i++)content+=`<line x1="16" x2="${end}" y1="${bottom-i*gap}" y2="${bottom-i*gap}" stroke="#738277"/>`;
+ content+=clefPath(type,26,bottom,gap)+`<text x="79" y="145" font-size="23">${midis.length}</text><text x="79" y="164" font-size="23">4</text><path d="M 111 122 V 170 M ${end} 122 V 170" stroke="#26372c"/>`;
+ notes.forEach((n,i)=>{const x=firstX+i*spacing,y=ys[i],up=stem?stem==='up':n.step<4;for(const step of n.ledger)content+=`<path d="M ${x-15} ${bottom-step*6} h 30" stroke="#26372c"/>`;content+=`<ellipse cx="${x}" cy="${y}" rx="8.7" ry="5.8" transform="rotate(-18 ${x} ${y})" fill="#172b21"/><path data-stem="${up?'up':'down'}" d="M ${x+(up?7.5:-7.5)} ${y} v ${up?-35:35}" stroke="#172b21" stroke-width="1.8"/>`;});
+ const top=Math.min(compact?82:85,...ys.map(y=>y-(stem==='down'?14:45))),low=Math.max(compact?192:230,...ys.map(y=>y+(stem==='up'?14:48)));return `<svg class="staff-hero measure-staff" viewBox="${compact?12:0} ${top} ${compact?end+2:485} ${low-top}" role="img" aria-label="${type==='bass'?'低音':'高音'}譜號分解和弦，各音依序彈奏">${content}</svg>`;
 }
 function staffInputMidi(){return C.staffPitch(staffInputIndex,staffInputFifths,staffInputAccidental);}
 function renderStaffInput(){
@@ -2159,10 +2161,7 @@ function renderStaffInput(){
  $('#chord-note-down').disabled=staffInputIndex<=(staffInputClef==='bass'?14:28);$('#chord-note-up').disabled=staffInputIndex>=(staffInputClef==='bass'?28:42);
 }
 function commonChordMidis(chord){return chord.midis.map(m=>12*(commonOctave+1)+chord.root+(m-chord.midis[0]));}
-function commonChordPreview(c){
- const midis=commonChordMidis(c),indices=midis.map(m=>C.notes.find(n=>n.midi===m).index),bottom=chordFormat==='broken'?170:166,ys=indices.map(n=>bottom-C.staff(n,commonClef).step*6),top=Math.min(bottom-63,...ys.map(y=>y-42)),low=Math.max(bottom+48,...ys.map(y=>y+48));
- return chordNotation(midis,chordFormat==='broken',commonClef,chordStemUp?'up':'down').replace(/viewBox="[^"]+"/,`viewBox="0 ${top} ${chordFormat==='broken'?485:330} ${low-top}"`);
-}
+function commonChordPreview(c){return chordNotation(commonChordMidis(c),chordFormat==='broken',commonClef,chordStemUp?'up':'down',true);}
 function renderCommonChords(){
  $('#chord-common-clef').value=commonClef;$('#chord-common-octave').value=commonOctave;
  $('#chord-common-grid').innerHTML=C.commonChords.map(c=>`<button class="common-chord-card" data-common-chord="${c.symbol}" aria-label="查看 ${c.symbol}，${c.name}" aria-pressed="${chordSelectionMade&&c.symbol===chordSymbol}">${commonChordPreview(c)}<span class="common-chord-title">${c.symbol}<small>${c.name}</small></span></button>`).join('');
@@ -2174,8 +2173,9 @@ function renderChordQuery(locate=false){
  document.querySelectorAll('[data-chord-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.chordMode===chordQueryMode)));
  $('#chord-format-select').value=chordFormat;
  $('#chord-symbol').innerHTML=C.commonChords.map(c=>`<option value="${c.symbol}">${c.symbol} · ${c.name}</option>`).join('');$('#chord-symbol').value=chordSymbol;$('#chord-symbol-label').hidden=true;$('#chord-common').hidden=chordQueryMode!=='symbol';if(chordQueryMode==='symbol')renderCommonChords();$('#chord-staff-input').hidden=chordQueryMode!=='keys';const pianoWrap=$('#chord-keyboard-wrap');const keyboardHost=chordQueryMode==='keys'?$('#chord-staff-input'):$('#chord-staff');if(pianoWrap.previousElementSibling!==keyboardHost)keyboardHost.after(pianoWrap);if(pianoWrap.dataset.mode!==chordQueryMode){pianoWrap.open=false;pianoWrap.dataset.mode=chordQueryMode;}$('#chord-keyboard-summary').textContent=chordQueryMode==='keys'?'改用琴鍵選音（可選）':'琴鍵位置';if(chordQueryMode==='keys')renderStaffInput();$('#chord-clear').hidden=chordQueryMode!=='keys';
- $('#chord-query-hint').textContent=chordQueryMode==='keys'?'照著原譜的位置選音，加入完整音組後查和弦；也可用下方琴鍵加入或取消。':'先比對常見和弦的五線譜音組；沒有相符的，再使用人工選音。';
+ $('#chord-query-hint').textContent=chordQueryMode==='keys'?'照著原譜的位置選音，加入完整音組後查和弦；也可用下方琴鍵加入或取消。':'對照音符的高低與排列，點選相同音組，即可查看和弦、數字譜並試聽。沒有相符音組時，按標題旁的「自選」。';
  $('#chord-matches').innerHTML=chordQueryMode==='keys'?matches.map(c=>`<button data-chord-match="${c.symbol}">${c.symbol} · ${c.name}</button>`).join(''):'';
+ refreshHeadingHelp();
  const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],name=m=>names[m%12]+(Math.floor(m/12)-1);
  let keys='';function key(m,black,left){return `<button data-chord-key="${m}" class="scale-piano-key ${black?'black':'white'} ${selected.includes(m)?'in-scale selected':''}" style="left:${left}px" aria-label="${name(m)}${selected.includes(m)?'，已選':''}" aria-pressed="${selected.includes(m)}"><span class="piano-pitch">${name(m)}</span></button>`;}
  const high=selected.some(m=>m>60)?84:60,white=C.notes.filter(n=>n.midi>=36&&n.midi<=high).map(n=>n.midi);white.forEach((m,i)=>keys+=key(m,false,i*44));for(let m=36;m<=high;m++)if([1,3,6,8,10].includes(m%12))keys+=key(m,true,white.findIndex(w=>w>m)*44-14);$('#chord-keyboard').innerHTML='<div class="scale-piano" style="width:'+white.length*44+'px">'+keys+'</div>';const wrap=$('#chord-keyboard');wrap.scrollLeft=locate&&selected.length?Math.max(0,wrap.querySelector(`[data-chord-key="${selected[0]}"]`).offsetLeft-25):previousScroll;
@@ -2412,5 +2412,9 @@ function compactHeadingHelp(){
  }
 }
 compactHeadingHelp();
+
+function refreshHeadingHelp(){for(const help of document.querySelectorAll('details.compact-heading-help')){const body=help.querySelector('.heading-help-content');if(!body)continue;const text=body.textContent.trim();help.hidden=!text;const summary=help.querySelector(':scope > summary');summary.title=text||'查看說明';summary.setAttribute('aria-label',help.open?'收起說明':'查看說明');}}
+for(const help of document.querySelectorAll('details.compact-heading-help')){help.classList.remove('icon-help','chord-help');help.classList.add('unified-help');const summary=help.querySelector(':scope > summary');summary.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 10v7" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="7" r="1" fill="currentColor"/></svg>';help.addEventListener('toggle',()=>{if(help.open)for(const other of document.querySelectorAll('details.unified-help[open]'))if(other!==help)other.open=false;refreshHeadingHelp();});}
+document.addEventListener('pointerdown',e=>{for(const help of document.querySelectorAll('details.unified-help[open]'))if(!help.contains(e.target))help.open=false;});document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const help of document.querySelectorAll('details.unified-help[open]'))help.open=false;});refreshHeadingHelp();
 </script>
 </body></html>
